@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"> 
+<head>
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/> 
+    <title>Web Animation(canvas_js_css)</title>
+    <style>
+        body { margin: 0; padding: 0; text-align: center; font-family: sans-serif; }
+        #canvas { background: #dcd7c9; display: block; margin: 0 auto; }
+        @media (min-width: 769px){ #canvas { width: 600px; height: 600px; } }
+        @media (max-width: 768px){ #canvas { width:320px; height:320px; } 
+            .btnset{display: block;}
+        }
+        
+        .btnset{
+            display: none; margin-top: 10px;
+        }
+        .btn{
+            margin: 5px; font-size: 18px; padding: 10px 20px 
+        }
+
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="btnset">
+        <button id="retryBtn">다시하기</button>
+    </div>
+<script>
+const drawingBoard = document.getElementById('canvas');
+const drawingpen = drawingBoard.getContext('2d');
+
+drawingBoard.width = drawingBoard.clientWidth;
+drawingBoard.height = drawingBoard.clientWidth;
+
+let x = 0;
+let y = 590;
+let x2 = 295;
+let y2 = 295;
+let randomx = 0;
+let randomy = 0;
+let RED1 = 5;
+
+let timecount = 0.00;
+let Fixtimecount = 0.00;
+let isGameOver = false;
+
+const moveAmount = 5;
+
+function moveRight(){ x = x + moveAmount; }
+function moveLeft(){ x = x - moveAmount; }
+function moveDown(){ y = y + moveAmount; }
+function moveUp(){ y = y - moveAmount; }
+function retry(){x=0; y=0; x2=295, y2=295; RED1 =5; timecount = 0.00; Fixtimecount = 0.00; isGameOver = false;}
+
+function drawHero(){
+    drawingpen.fillStyle = 'black';
+    drawingpen.fillRect(x, y, 10, 10);
+}
+
+function enemy1(){
+    drawingpen.fillStyle = 'red';
+    drawingpen.fillRect(x2, y2, 10, 10);
+}
+
+function collision1(){
+    if(x < x2 + 10 && x + 10 > x2 && y < y2 + 10 && y + 10 > y2){
+        x2 = randomx;
+        y2 = randomy;
+        RED1 -= 1;       
+        if(RED1 <= 0 && !isGameOver){
+            RED1 = 0;
+            isGameOver = true;
+            Fixtimecount = timecount;
+        }
+    }
+}
+
+setInterval(() => {
+    randomx = Math.random() * 590;
+    randomy = Math.random() * 590;
+}, 1000);
+
+let timerId = setInterval(() => {
+    if (!isGameOver) {
+        timecount += 0.01;
+    }
+}, 10);
+
+function move_limit(){
+    if(x < 0){ x = 0; } 
+    else if(x > 590){ x = 590; }
+    if(y < 0){ y = 0; } 
+    else if(y > 590){ y= 590; }
+}
+
+function drawCoordinate(){
+    drawingpen.fillStyle = 'black';
+    drawingpen.font = '12px sans-serif';
+    drawingpen.fillText(`x: ${x} y: ${y}`, 10, 20);
+    drawingpen.fillText(`enemy x: ${x2.toFixed(0)} y: ${y2.toFixed(0)}`, 10, 40);
+    drawingpen.fillText(`시간: ${timecount.toFixed(2)}초`, 10, 60);
+    drawingpen.fillText(`남은 RED: ${RED1}`, 10, 80);
+
+    if (RED1 === 0){
+        drawingpen.fillText(`미션성공 시간: ${Fixtimecount.toFixed(2)}초`, 10, 100);
+    }
+}
+
+function draw(){
+    drawingpen.clearRect(0,0,drawingBoard.width, drawingBoard.height);
+    drawHero();
+    enemy1();
+    collision1();
+    move_limit();
+    drawCoordinate();
+    requestAnimationFrame(draw);
+}
+draw();
+
+document.addEventListener('keydown', (e) => {
+    switch(e.key){
+        case 'ArrowLeft' : moveLeft(); break;
+        case 'ArrowRight': moveRight(); break;
+        case 'ArrowUp'   : moveUp(); break;
+        case 'ArrowDown' : moveDown(); break;
+    }
+});
+document.getElementById('retryBtn').addEventListener('click',retry);
+</script>
+</body>
+</html>
